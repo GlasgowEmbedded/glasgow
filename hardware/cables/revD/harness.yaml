@@ -1,0 +1,201 @@
+metadata:
+  title:
+    Glasgow Interface Explorer revD Wire Harness v1.0
+
+connectors:
+  X1:
+    pincount: 20
+    pinlabels:
+      - VSENSE
+      - VIO
+      - IO0
+      - GND0
+      - IO1
+      - GND1
+      - IO2
+      - GND2
+      - IO3
+      - GND3
+      - IO4
+      - GND4
+      - IO5
+      - GND5
+      - IO6
+      - GND6
+      - IO7
+      - GND7
+      - AP
+      - AN
+    type: SL 70450-0058
+    manufacturer: Molex
+    mpn: "22552202"
+    additional_components:
+      - type: Terminal, SL 71851
+        subtype: female
+        manufacturer: Molex
+        # mpn: "16020119" # 15um
+        mpn: "16021113" # 30um
+        qty: 1
+        qty_multiplier: pincount
+        unit: pcs
+    image:
+      src: thumbnail-x1.png
+      width: 250
+    notes: |
+      Notes:
+      1. Substitutes are acceptable
+      2. Possible substitute:
+         DLL TJC8H-2.54-S-20Y
+      3. Terminals plated with 30um gold
+         on both ends of wire harness
+
+  F: &F
+    style: simple
+    type: SL 71851
+    subtype: female
+    manufacturer: Molex
+    # mpn: "16020119" # 15um
+    mpn: "16021113" # 30um
+
+  F1:
+    <<: *F
+    color: WH
+    notes: Label "SEN"
+    image:
+      src: thumbnail-f1.jpg
+      width: 150
+  F2:
+    <<: *F
+    color: RD
+    notes: Label "PWR"
+  F3:
+    <<: *F
+    color: WH
+    notes: Label "D0"
+  F4:
+    <<: *F
+    color: BK
+  F5:
+    <<: *F
+    color: WH
+    notes: Label "D1"
+  F6:
+    <<: *F
+    color: BK
+  F7:
+    <<: *F
+    color: WH
+    notes: Label "D2"
+  F8:
+    <<: *F
+    color: BK
+  F9:
+    <<: *F
+    color: WH
+    notes: Label "D3"
+  F10:
+    <<: *F
+    color: BK
+  F11:
+    <<: *F
+    color: WH
+    notes: Label "D4"
+  F12:
+    <<: *F
+    color: BK
+  F13:
+    <<: *F
+    color: WH
+    notes: Label "D5"
+  F14:
+    <<: *F
+    color: BK
+  F15:
+    <<: *F
+    color: WH
+    notes: Label "D6"
+  F16:
+    <<: *F
+    color: BK
+  F17:
+    <<: *F
+    color: WH
+    notes: Label "D7"
+  F18:
+    <<: *F
+    color: BK
+  F19:
+    <<: *F
+    color: WH
+    notes: Label "AP"
+  F20:
+    <<: *F
+    color: WH
+    notes: Label "AN"
+
+cables:
+  W1:
+    wirecount: 20
+    type: UL 3239
+    gauge: 26 awg
+    show_equiv: true
+    length: 200 mm
+    category: bundle
+    colors:
+      - BU
+      - RD
+      - OG
+      - BK
+      - OL
+      - BK
+      - GY
+      - BK
+      - BN
+      - BK
+      - PK
+      - BK
+      - YE
+      - BK
+      - WH
+      - BK
+      - VT
+      - BK
+      - WHRD
+      - WHBU
+    notes: |
+      Notes:
+      1. Loose wire bundle
+      2. Silicone rubber insulation
+      3. Label next to heatshrink
+         insulating individual terminals
+
+connections:
+  -
+    - X1: [1-20]
+    - W1: [1-20]
+    - - F1
+      - F2
+      - F3
+      - F4
+      - F5
+      - F6
+      - F7
+      - F8
+      - F9
+      - F10
+      - F11
+      - F12
+      - F13
+      - F14
+      - F15
+      - F16
+      - F17
+      - F18
+      - F19
+      - F20
+
+tweak:
+  override:
+    graph:
+      ranksep: "3.5"
+      nodesep: "0.05"
