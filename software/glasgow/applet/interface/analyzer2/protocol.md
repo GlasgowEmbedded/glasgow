@@ -34,7 +34,10 @@ The overall format of the device-to-host COBS frames is:
 D>H: <COBS> index:u8 [data:u8*] </COBS>
 ```
 
-The `index` denotes a *substream index*. Substream 0 contains command responses, substream 1 contains sample data.
+The `index` denotes a *substream index*:
+- substream 0 contains command responses;
+- substream 1 contains sample data;
+- substream 2 contains metadata responses.
 
 Responses to commands take priority over sample data; when a response is required by the protocol and sample data is currently being streamed, the current block of sample data will be interrupted, the response will be sent, and the streaming of sample data will resume. Such interruption is transparent to the protocol, and no special handling is required: the interrupted block becomes a well-formed block with a *normal* trailer marker.
 
@@ -217,7 +220,7 @@ No metadata available. As a special case, there will be no substream 2 frame aft
 
 #### Channel name list: FourCC `NAME`/`0x454d414e`
 
-List of UTF-8 encoded channel names separated by NUL bytes. For example, the following hex dump corresponds to metadata for a 4-channel logic analyzer with channels named `CS#`, `CLK`, `COPI`, `CIPO`:
+Sequence of UTF-8 encoded channel names, each terminated by a NUL byte. For example, the following hex dump corresponds to metadata for a 4-channel logic analyzer with channels named `CS#`, `CLK`, `COPI`, `CIPO`:
 
 ```
 00000000  43 53 23 00 43 4c 4b 00  43 4f 50 49 00 43 49 50  |CS#.CLK.COPI.CIP|
