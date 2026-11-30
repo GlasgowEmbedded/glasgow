@@ -2076,6 +2076,7 @@ class AnalyzerApplet(GlasgowAppletV2):
 
         pulseview -d glasgow:conn=tcp-raw/127.0.0.1/5555
     """
+    required_revision = "D0"
     analyzer_iface: AnalyzerInterface
 
     @classmethod
