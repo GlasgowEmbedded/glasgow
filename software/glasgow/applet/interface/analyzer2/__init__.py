@@ -860,6 +860,8 @@ class ReadControl(wiring.Component):
                     ]
                     with m.If((mark == Marker.Overflow) | (mark == Marker.Discard)):
                         m.d.sync += accumulator.meta.eq(self.w_blocks.p.meta)
+                        with m.If(mark == Marker.Overflow):
+                            m.d.sync += self.status.stall_count.eq(self.status.stall_count + 1)
 
             def clear_accumulator(accumulator):
                 m.d.sync += [
@@ -890,6 +892,8 @@ class ReadControl(wiring.Component):
                     ]
                     with m.Switch(mark):
                         with m.Case(Marker.Overflow, Marker.Discard):
+                            with m.If(mark == Marker.Overflow):
+                                m.d.sync += self.status.stall_count.eq(self.status.stall_count + 1)
                             m.next = "Complete"
                         with m.Case(Marker.Trigger):
                             m.next = "Trim"
