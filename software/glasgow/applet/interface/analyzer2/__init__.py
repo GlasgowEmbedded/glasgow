@@ -687,19 +687,26 @@ class Reader(wiring.Component):
             self.r_cmd.p.size.eq(r_curr_size),
             block_queue.i.payload.eq(self.i_blocks.payload),
         ]
-        with m.If(~self.r_cmd.valid | self.r_cmd.ready):
-            with m.If(r_curr_addr + r_curr_size == self._dram_range.stop):
-                m.d.sync += r_curr_addr.eq(self._dram_range.start)
+
+        def advance(amount):
+            with m.If(r_curr_addr + amount >= self._dram_range.stop):
+                m.d.sync += r_curr_addr.eq(
+                    self._dram_range.start + (amount - (self._dram_range.stop - r_curr_addr))
+                )
             with m.Else():
-                m.d.sync += r_curr_addr.eq(r_curr_addr + r_curr_size)
+                m.d.sync += r_curr_addr.eq(r_curr_addr + amount)
 
         with m.FSM(name="command_fsm"):
             with m.State("Wait-Block"):
                 m.d.sync += r_full_size.eq(0)
                 with m.If(self.i_blocks.valid):
-                    m.d.comb += block_queue.i.valid.eq(~self.i_blocks.p.skip)
-                    with m.If(~block_queue.i.valid | block_queue.i.ready):
-                        m.next = "Read-Data"
+                    with m.If(self.i_blocks.p.skip):
+                        advance(self.i_blocks.p.size)
+                        m.d.comb += self.i_blocks.ready.eq(1)
+                    with m.Else():
+                        m.d.comb += block_queue.i.valid.eq(1)
+                        with m.If(block_queue.i.valid & block_queue.i.ready):
+                            m.next = "Read-Data"
 
             with m.State("Read-Data"):
                 remainder_bytes  = self.i_blocks.p.size - r_full_size
@@ -711,8 +718,9 @@ class Reader(wiring.Component):
                 with m.Else():
                     m.d.comb += r_curr_size.eq(self._burst_bytes)
 
-                m.d.comb += self.r_cmd.valid.eq(~self.i_blocks.p.skip)
-                with m.If(~self.r_cmd.valid | self.r_cmd.ready):
+                m.d.comb += self.r_cmd.valid.eq(1)
+                with m.If(self.r_cmd.valid & self.r_cmd.ready):
+                    advance(r_curr_size)
                     m.d.sync += r_full_size.eq(r_full_size + r_curr_size)
                     with m.If(r_full_size + r_curr_size == self.i_blocks.p.size):
                         m.d.comb += self.i_blocks.ready.eq(1)
