@@ -249,9 +249,16 @@ class AddPortsTestCase(unittest.TestCase):
             SimulationAssembly().add_ports(FixedSupplyPorts, {})
 
     def test_programmatic_range_check(self):
-        with self.assertRaises(VoltageConflictError):
-            SimulationAssembly().add_ports(I2CPorts,
-                {"scl": "A0", "sda": "A1", "int": None, "supply": "5.0"})
+        for supply in ("5.0", 5.0):
+            with self.subTest(supply=supply), self.assertRaises(VoltageConflictError):
+                SimulationAssembly().add_ports(I2CPorts,
+                    {"scl": "A0", "sda": "A1", "int": None, "supply": supply})
+
+    def test_float_supply(self):
+        assembly = RecordingAssembly()
+        ports = assembly.add_ports(I2CPorts, {"scl": "A0", "sda": "A1", "supply": 3.3})
+        self.assertEqual(ports.supply, GlasgowSupply(voltage=3.3))
+        self.assertEqual(assembly.voltages, [(GlasgowPort.A, GlasgowVio(3.3), None)])
 
     def test_voltage_requested_per_port(self):
         assembly = RecordingAssembly()
