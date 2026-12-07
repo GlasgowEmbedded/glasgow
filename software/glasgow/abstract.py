@@ -759,7 +759,8 @@ class AbstractAssembly(metaclass=ABCMeta):
         :py:`GlasgowSupply` (see :py:`GlasgowAppletArguments.add_ports_arguments`). :py:`args`
         provides a value for each field, either as parsed command line arguments or as a mapping:
         pins as :py:`GlasgowPin` objects, a string, a tuple of pins, or :py:`None` for an optional
-        field; supplies as :py:`GlasgowSupply` objects or a string.
+        field; supplies as :py:`GlasgowSupply` objects, voltage specifications as strings, or
+        floating-point voltages in volts.
 
         Each pin is added with :py:`add_port`, and the voltage of the supply that powers it is
         requested for the port the pin belongs to.
@@ -788,6 +789,8 @@ class AbstractAssembly(metaclass=ABCMeta):
                     supply = GlasgowSupply(current_max=info.spec.current_max)
                 elif isinstance(supply, str):
                     supply = GlasgowSupply.parse(supply)
+                elif isinstance(supply, float):
+                    supply = GlasgowSupply(voltage=supply)
                 _check_supply_range(name, info.spec, supply)
             supplies[name] = supply
 
