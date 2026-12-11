@@ -9,6 +9,7 @@ I/O interfaces
     :maxdepth: 3
 
     analyzer2
+    jumper
     uart
     uart_analyzer
     i2c_controller

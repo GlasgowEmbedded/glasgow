@@ -128,7 +128,7 @@ class GlasgowVio:
 
 class VoltageConflictError(Exception):
     """Raised when two requests for the voltage of the same port disagree, or when a requested
-    voltage is outside of the range a supply declares to be safe.
+    voltage is outside of the range supported by the hardware or a supply declares safe.
     """
 
 
