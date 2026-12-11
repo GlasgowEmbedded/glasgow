@@ -101,6 +101,10 @@ class _NAFEGain(enum.IntEnum):
     _0_8X = 2
 
 
+def port_voltage_range(revision: str) -> tuple[float, float]:
+    return (1.2, 5.5) if revision >= "D0" else (1.8, 5.0)
+
+
 class GlasgowDeviceError(Exception):
     """An exception raised on a communication or usage error."""
 
@@ -676,9 +680,10 @@ class GlasgowDevice:
         if sense is None:
             sense = spec
         voltage = await self.measure_voltage(sense)
-        if voltage < 1.8 * (1 - tolerance):
+        low, high = port_voltage_range(self.revision)
+        if voltage < low * (1 - tolerance):
             raise GlasgowDeviceError(f"I/O port {spec} sense voltage ({voltage} V) too low")
-        if voltage > 5.0 * (1 + tolerance):
+        if voltage > high * (1 + tolerance):
             raise GlasgowDeviceError(f"I/O port {spec} sense voltage ({voltage} V) too high")
         await self.set_voltage(spec, voltage)
         await self.set_alert_tolerance(spec, voltage, tolerance=0.05)
