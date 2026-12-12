@@ -27,7 +27,7 @@ from .platform.rev_c import GlasgowRevC0Platform, GlasgowRevC123Platform
 from .platform.rev_d import GlasgowRevD0Platform, GlasgowRevD1Platform
 from .toolchain import find_toolchain
 from .build_plan import GlasgowBuildPlan
-from .device import GlasgowDevice
+from .device import GlasgowDevice, port_voltage_range
 
 
 __all__ = ["HardwareAssembly"]
@@ -637,6 +637,11 @@ class HardwareAssembly(AbstractAssembly):
 
     def set_port_voltage(self, port: GlasgowPort, vio: GlasgowVio, *,
                          limits: tuple[float, float] | None = None):
+        low, high = port_voltage_range(self._revision)
+        if vio.value is not None and vio.value != 0 and not low <= vio.value <= high:
+            raise VoltageConflictError(
+                f"port {port} voltage {vio} is outside the {low:g}..{high:g} V range "
+                f"for revision {self._revision}")
         if port != GlasgowPort.ALL:
             if port in self._voltage_owner:
                 prev_vio, prev_owner = self._voltage_owner[port]
@@ -897,11 +902,11 @@ class HardwareAssembly(AbstractAssembly):
                 await self.device.set_voltage(spec, vio.value)
                 logger.info("port %s voltage set to %.1f V", port, vio.value)
 
-        used_ports = sorted({port for port, _number in self._pulls}, key=str)
+        used_ports = sorted({port for port, _number in self._pulls if port.has_supply}, key=str)
         for port in used_ports:
             if await self.device.get_voltage(str(port)) == 0.0:
                 logger.warning("port %s is in use but its I/O bank is unpowered; "
-                               "specify a voltage with -V", port)
+                               "specify a voltage with -V for this port", port)
 
         port_pulls = defaultdict(lambda: (set(), set()))
         for (port, number), state in self._pulls.items():
