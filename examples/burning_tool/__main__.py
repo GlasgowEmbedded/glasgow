@@ -10,7 +10,7 @@ import asyncio
 from glasgow.support import logging
 from glasgow.support.progress import QtWidgetsProgressImpl
 from glasgow.hardware.assembly import HardwareAssembly
-from glasgow.applet.memory._25q import Memory25QInterface
+from glasgow.applet.memory._25q import Memory25QInterface, Memory25QPorts
 from glasgow.database.jedec import jedec_mfg_name_from_bytes
 from glasgow.main import run_async_qtwidgets, setup_logging
 
@@ -57,8 +57,9 @@ class Memory25QDialog(QDialog, Ui_Memory25QDialog):
             self.statusLabel.setText("initializing...")
 
             assembly = await HardwareAssembly.find_device()
-            assembly.use_voltage({"A": 3.3})
-            mem_iface = Memory25QInterface(logger, assembly, cs="A0", sck="A1", io="A2:5")
+            ports = assembly.add_ports(Memory25QPorts,
+                {"supply": 3.3, "cs": "A0", "sck": "A1", "io": "A2:5"})
+            mem_iface = Memory25QInterface(logger, assembly, ports)
 
             async with assembly:
                 await mem_iface.qspi.clock.set_frequency(12_000_000)
