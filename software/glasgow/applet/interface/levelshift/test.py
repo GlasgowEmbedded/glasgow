@@ -33,7 +33,6 @@ class LevelShiftAppletTestCase(GlasgowAppletV2TestCase, applet=LevelShiftApplet)
             with self.subTest(channel=channel), self.assertRaises(argparse.ArgumentTypeError):
                 LevelShiftChannel.parse(channel)
 
-
     def test_duplicate_pins(self):
         with self.assertRaisesRegex(GlasgowAppletError, "pin A0 is used more than once"):
             LevelShiftApplet(HardwareAssembly(revision="C3")).build(
