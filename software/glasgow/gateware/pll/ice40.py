@@ -22,7 +22,12 @@ class _Parameters:
 
 
 def _solve(ref_period: float, out_period: float, *,
-           tolerance: float, simple_feedback: bool) -> _Parameters:
+           tolerance: float, simple_feedback: bool, shiftreg_div: int) -> _Parameters:
+    if simple_feedback:
+        assert shiftreg_div == 1
+    else:
+        assert (shiftreg_div == 4) or (shiftreg_div == 7)
+
     # The documentation in the iCE40 PLL Usage Guide incorrectly lists the
     # maximum value of DIVF as 63, when it is only limited to 63 when using
     # feedback modes other that SIMPLE.
@@ -41,14 +46,15 @@ def _solve(ref_period: float, out_period: float, *,
                     continue # out of VCO frequency range
             for divq in divq_range:
                 if not simple_feedback:
-                    vco_period = pfd_period / (divf + 1) / (2 ** divq)
+                    # PHASE_AND_DELAY takes feedback after both DIVQ and the shift register.
+                    vco_period = pfd_period / (divf + 1) / (2 ** divq) / shiftreg_div
                     if not 533e6 <= 1/vco_period <= 1066e6:
                         continue # out of VCO frequency range
                 gen_period = vco_period * (2 ** divq)
                 if not (16e6 <= 1/gen_period <= 450e6):
                     continue
-                gen_error = abs(gen_period - out_period) / out_period
-                if gen_error < tolerance:
+                out_error = abs(gen_period * shiftreg_div - out_period) / out_period
+                if out_error < tolerance:
                     return _Parameters(divr, divf, divq, pfd_period)
 
     raise ConstraintError("no acceptable solution found")
@@ -70,7 +76,7 @@ def _create(plan: ClockPlan, ref_domain: str = "sync", *, debug: bool):
     # algorithm matching outputs to modes. Instead, we match predefined channel configurations
     # that correspond to well-defined configurations. Not all possible configurations are included
     # below; additional cases may be added as necessary.
-    use_div7 = False
+    shiftreg_div = 1
     out_delay = 0
     feedbk_delay = 0
     match [*plan]:
@@ -105,13 +111,13 @@ def _create(plan: ClockPlan, ref_domain: str = "sync", *, debug: bool):
                 out_period = ch1.period
                 channels = [(ch1, "SHIFTREG_0deg"), (ch2, "GENCLK")]
                 feedback = "PHASE_AND_DELAY"
-                use_div7 = False
+                shiftreg_div = 4
 
             elif abs(ch1.period - ch2.period * 7) / ch1.period < 1e-6:
                 out_period = ch1.period
                 channels = [(ch1, "SHIFTREG_0deg"), (ch2, "GENCLK")]
                 feedback = "PHASE_AND_DELAY"
-                use_div7 = True
+                shiftreg_div = 7
 
             else:
                 raise ConstraintError("could not match dual channel frequency ratio")
@@ -122,12 +128,13 @@ def _create(plan: ClockPlan, ref_domain: str = "sync", *, debug: bool):
             out_period = ch1.period
             channels = [(ch1, "SHIFTREG_0deg"), (ch2, "SHIFTREG_90deg")]
             feedback = "PHASE_AND_DELAY"
+            shiftreg_div = 4
 
         case _:
             raise ConstraintError("could not match channel configuration")
 
     params = _solve(plan.ref_period, out_period, simple_feedback=(feedback == "SIMPLE"),
-        tolerance=min(ch.tolerance for ch in plan))
+        shiftreg_div=shiftreg_div, tolerance=min(ch.tolerance for ch in plan))
     if 1/params.pfd_period < 17e6:
         filter_range = 1
     elif 1/params.pfd_period < 26e6:
@@ -146,7 +153,7 @@ def _create(plan: ClockPlan, ref_domain: str = "sync", *, debug: bool):
     locked = Signal()
     inst_args = dict(
         p_FEEDBACK_PATH=feedback,
-        p_SHIFTREG_DIV_MODE=1 if use_div7 else 0,
+        p_SHIFTREG_DIV_MODE=1 if shiftreg_div == 7 else 0,
         p_DIVR=params.input_div,
         p_DIVF=params.feedbk_div,
         p_DIVQ=params.vco_div,
