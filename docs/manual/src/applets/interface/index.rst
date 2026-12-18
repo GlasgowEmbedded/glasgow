@@ -9,6 +9,7 @@ I/O interfaces
     :maxdepth: 3
 
     analyzer2
+    levelshift
     uart
     uart_analyzer
     i2c_controller
