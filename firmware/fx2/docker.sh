@@ -12,6 +12,7 @@ MYUID=$(id -u)
 MYGID=$(id -g)
 TAG=glasgow_firmware_builder_${MYUID}_${MYGID}
 GLASGOW_FOLDER=$(dirname $(dirname $(dirname $(readlink -f $0))))
+DOCKER=${DOCKER:-docker}
 
 DOCKERFILE=$(cat <<-'EOF'
 	FROM nixos/nix:2.32.8@sha256:72a13b0f42e3cc515945aa4250b772381d93c96d4bf93aa950b5c68defdab1dd
@@ -67,8 +68,8 @@ docker_run() {
 			break
 		fi
 	done
-	docker build $BARGS -t $TAG --build-arg GID=$MYGID --build-arg UID=$MYUID - <<< ${DOCKERFILE}
-	docker run \
+	${DOCKER} build $BARGS -t $TAG --build-arg GID=$MYGID --build-arg UID=$MYUID - <<< ${DOCKERFILE}
+	${DOCKER} run \
 	    -i $RARGS \
 	    --volume ${GLASGOW_FOLDER}:/glasgow \
 	    --workdir /glasgow \
