@@ -299,6 +299,7 @@ static smbus_sequence get_alert_mask_revc23d_seq[] = {
 // Valert
 
 static smbus_sequence set_valert_revc23d_seq[] = {
+  SM_WRITE_BYTE(INA233_CMD_MFR_ALERT_MASK, ina233_alert_mask_oc_const),
   SM_XFRM_WORD(ina233_encode_voltage),
   SM_WRITE_WORD(INA233_CMD_VIN_OV_WARN_LIMIT, data1),
   SM_XFRM_WORD(ina233_encode_voltage),
