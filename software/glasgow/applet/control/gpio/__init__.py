@@ -179,11 +179,11 @@ class GPIOInterface:
 @dataclass(kw_only=True)
 class PinAction:
     pin:   GlasgowPin
-    level: Literal["0", "1", "H", "L", "Z"] | None
+    level: Literal["0", "1", "H", "h", "PU", "pu", "L", "l", "PD", "pd", "Z", "z"] | None
 
     @classmethod
     def parse(cls, action: str) -> Self:
-        if m := re.match(r"^([A-Z][0-9]+)(?:=([01HLZ]))?$", action):
+        if m := re.match(r"^([A-Z][0-9]+)(?:=(0|1|H|h|L|l|Z|z|PU|pu|PD|pd))?$", action):
             pins, level = GlasgowPin.parse(m[1]), m[2]
             return cls(pin=pins[0], level=level)
         else:
@@ -202,13 +202,13 @@ class PinAction:
                 await gpio_iface.output(pin_index, False)
             case "1":
                 await gpio_iface.output(pin_index, True)
-            case "H":
+            case "H" | "h" | "PU" | "pu":
                 await gpio_iface.pull(pin_index, PullState.High)
                 await gpio_iface.input(pin_index)
-            case "L":
+            case "L" | "l" | "PD" | "pd":
                 await gpio_iface.pull(pin_index, PullState.Low)
                 await gpio_iface.input(pin_index)
-            case "Z":
+            case "Z" | "z":
                 await gpio_iface.pull(pin_index, PullState.Float)
                 await gpio_iface.input(pin_index)
             case _:
